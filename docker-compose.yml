@@ -1,0 +1,35 @@
+services:
+  room-db:
+    image: postgres:latest
+    container_name: room-db-container
+    restart: always
+    ports:
+      - "5436:5432"
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: Postgresql1995!
+      POSTGRES_DB: bookitRoom
+    networks:
+      - auth-network
+  app:
+    build: .
+    container_name: room-app-container
+    ports:
+      - "5053:5053"
+    environment:
+      - DB_HOST=room-db
+      - DB_PORT=5432
+      - DB_USER=postgres
+      - DB_PASSWORD=Postgresql1995!
+      - DB_NAME=bookitRoom
+    volumes:
+      - ./uploads:/app/uploads
+    depends_on:
+      - room-db
+    restart: always
+    networks:
+      - auth-network
+
+networks:
+  auth-network:
+    external: true
